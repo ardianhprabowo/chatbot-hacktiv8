@@ -1,4 +1,27 @@
 {
+  "name": "y",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "homepage": "https://github.com/ardianhprabowo/chatbot-hacktiv8#readme",
+  "bugs": {
+    "url": "https://github.com/ardianhprabowo/chatbot-hacktiv8/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ardianhprabowo/chatbot-hacktiv8.git"
+  },
+  "license": "ISC",
+  "author": "ardian haryo",
+  "type": "module",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
     "cors": "^2.8.6",
@@ -6,16 +29,5 @@
     "express": "^5.2.1",
     "multer": "^2.0.2"
   },
-  "name": "2026-wave-2",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module"
+  "devDependencies": {}
 }

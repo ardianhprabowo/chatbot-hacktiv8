@@ -1,9 +1,9 @@
 /**
- * Hacktiv8 Mentor AI - Script Terintegrasi
- * Dikembangkan dari starter/script.js dengan integrasi Gemini API.
+ * Hacktiv8 TS AI - Script Frontend
+ * Isinya logic chat, image gen, ama perintilan UI.
  */
 
-// Variabel untuk menyimpan riwayat percakapan (format standar messages)
+// Wadah buat nampung log obrolan (format array object buat Gemini)
 let chatMessages = [
     { role: 'model', content: 'Halo! Saya adalah Technical Support Specialist internal. Ada yang bisa saya bantu terkait kendala teknis atau troubleshooting sistem hari ini?' }
 ];
@@ -13,7 +13,7 @@ const input = document.getElementById('user-input');
 const chatBox = document.getElementById('chat-box');
 const sendBtn = document.getElementById('send-btn');
 
-// Image Gen Elements
+// Ambil perintilan DOM buat Image Generation
 const imgGenToggle = document.getElementById('img-gen-toggle');
 const imgGenContainer = document.getElementById('image-gen-container');
 const closeImgGen = document.getElementById('close-img-gen');
@@ -21,31 +21,29 @@ const imgPrompt = document.getElementById('img-prompt');
 const generateImgBtn = document.getElementById('generate-img-btn');
 const imgResult = document.getElementById('img-result');
 
-/**
- * Handle submit form chat
- */
+// Logic utama pas user klik "Kirim"
 form.addEventListener('submit', async function (e) {
     e.preventDefault();
 
     const userMessage = input.value.trim();
     if (!userMessage) return;
 
-    // 1. Tampilkan pesan user ke UI
+    // 1. Render pesan user ke box chat
     appendMessage('user', userMessage);
 
-    // Simpan ke riwayat lokal (format baru)
+    // 2. Masukkan ke history obrolan lokal
     chatMessages.push({ role: 'user', content: userMessage });
 
     input.value = '';
 
-    // Matikan tombol saat loading
+    // Matiin tombol biar kaga bisa spam klik pas nunggu respon
     sendBtn.disabled = true;
 
-    // 2. Berikan indikator bot sedang berpikir
+    // Kasih tanda kalo bot lagi "mikir"
     const loadingId = appendLoadingMessage();
 
     try {
-        // 3. Panggil API ke Backend dengan menyertakan history lengkap
+        // Tembak API backend (pake fetch) bawa history lengkap biar bot kaga amnesia
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -54,18 +52,18 @@ form.addEventListener('submit', async function (e) {
 
         const data = await response.json();
 
-        // Hapus indikator loading
+        // Hapus loading bar-nya
         removeMessageById(loadingId);
 
         if (data.success) {
             const botResponse = data.response.text;
-            // 4. Tampilkan balasan asli dari Gemini
+            // Render jawaban AI hasil olahan Gemini
             appendMessage('bot', botResponse);
 
-            // Simpan balasan bot ke riwayat lokal
+            // Masukin respon bot ke history biar obrolan nyambung terus
             chatMessages.push({ role: 'model', content: botResponse });
         } else {
-            // Tampilkan pesan error detail dari backend jika tersedia
+            // Kalo ada technical error (quota abis dll), kasih tau bener-bener errornya apa
             const errorMsg = data.error || 'Maaf, saya sedang mengalami kendala teknis.';
             appendMessage('bot', `⚠️ **Technical Error:** ${errorMsg}\n\n*Jika ini adalah error 'Quota Exceeded', harap tunggu beberapa menit atau gunakan API Key lain.*`);
         }
@@ -74,14 +72,13 @@ form.addEventListener('submit', async function (e) {
         appendMessage('bot', 'Terjadi kesalahan koneksi. Pastikan server sudah berjalan.');
         console.error('Fetch error:', error);
     } finally {
+        // Nyalain lagi tombolnya
         sendBtn.disabled = false;
         input.focus();
     }
 });
 
-/**
- * Image Generation Logic
- */
+// --- LOGIC IMAGE GENERATION ---
 imgGenToggle.addEventListener('click', () => {
     imgGenContainer.classList.toggle('hidden');
 });
@@ -120,9 +117,7 @@ generateImgBtn.addEventListener('click', async () => {
     }
 });
 
-/**
- * Parallax Interactivity
- */
+// --- LOGIC EFEK PARALLAX (Gambar gerak pas mouse lewat) ---
 document.addEventListener('mousemove', (e) => {
     const x = (e.clientX / window.innerWidth) - 0.5;
     const y = (e.clientY / window.innerHeight) - 0.5;
@@ -131,9 +126,7 @@ document.addEventListener('mousemove', (e) => {
     document.querySelector('.layer-2').style.transform = `translate(${x * 40}px, ${y * 40}px)`;
 });
 
-/**
- * Fungsi pembantu
- */
+// --- HELPER FUNCTIONS (Kuli panggul render UI) ---
 function appendMessage(sender, text) {
     const msg = document.createElement('div');
     msg.classList.add('message', sender);
